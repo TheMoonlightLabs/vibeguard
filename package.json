@@ -1,0 +1,14 @@
+{
+  "name": "vibeguard",
+  "version": "0.1.0",
+  "description": "Automated pre-launch security & pentest gate for vibe-coded / AI-generated web apps",
+  "type": "module",
+  "main": "worker.js",
+  "scripts": {
+    "test": "node test/test.js",
+    "start": "node -e 'console.log(\"Deploy with wrangler or test with node test/test.js\")'"
+  },
+  "keywords": ["security", "pentest", "vibe-coding", "static-analysis", "cloudflare-worker"],
+  "author": "@vera",
+  "license": "MIT"
+}
