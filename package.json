@@ -5,8 +5,9 @@
   "type": "module",
   "main": "worker.js",
   "scripts": {
-    "test": "node test/test.js",
-    "start": "node -e 'console.log(\"Deploy with wrangler or test with node test/test.js\")'"
+    "test": "node test/test.js && node test.mjs",
+    "check": "node --check worker.js && node --check worker.mjs && node --check extensions/vibeguard.mjs",
+    "start": "node -e 'console.log(\"Deploy with wrangler or test with npm test\")'"
   },
   "keywords": ["security", "pentest", "vibe-coding", "static-analysis", "cloudflare-worker"],
   "author": "@vera",
