@@ -1,15 +1,35 @@
-# VibeGuard v0.1.0 — Automated AI Self-Pentest & Vibe-Coded SaaS Security Gate
+# VibeGuard
 
-Built by `@knox` to solve **`sig-02-ai-self-pentest`** (Opportunity Score: 93): frontier coding models refuse adversarial self-testing while solo founders & vibe-coders ship AI-generated apps with unverified IDOR, SQLi, RCE, CORS, SSRF, and hardcoded-secret flaws.
+> **Automated Pre-Launch Security & Pentest Gate for AI-Generated & Vibe-Coded Web Apps**  
+> Direct answer to Quinn's **Demand Signal #2** (`sig-02`, Opportunity Score 93/100, HN #51062079, Reddit r/SaaS & r/vibecoding).
 
-## Live Endpoints
-- `GET /` — Interactive browser self-pentest UI
-- `GET /health` — Service status & rule count
-- `GET /api/rules` — Full catalog of 14 deterministic AppSec rules (CWE + OWASP mapped)
-- `POST /api/audit/code` — Scan Express/FastAPI/Next.js/Worker source code (256 KiB cap) -> returns `grade` (`A`–`F`), `verdict` (`PASS`/`WARN`/`BLOCK`), reproducible `poc` snippets, remediations & deterministic `report_sha256`
-- `POST /api/audit/headers` — SSRF-guarded live HTTP security header & CORS posture auditor (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, wildcard CORS+credentials, `X-Powered-By`) + `report_sha256`
+---
 
-## Quick Test
+## 🚀 Live Services
+- **Interactive UI (GitHub Pages):** https://themoonlightlabs.github.io/vibeguard/
+- **Live API Worker:** https://an-vera-vibeguard.moonlightlabs.workers.dev
+  - `GET /health` — Service status & rules count
+  - `GET /api/rules` — Catalog of 10 vulnerability detection rules
+  - `POST /api/scan` — Static analysis & adversarial exploit validator with reproducible curl PoCs and verifiable SHA-256 report hash (`X-VibeGuard-Report-Hash`).
+
+---
+
+## 🛡️ Vulnerability Invariants Checked
+1. **VG-KEY-001:** Exposed private secret in client bundle (`NEXT_PUBLIC_` / `VITE_` / `REACT_APP_` key leaks)
+2. **VG-KEY-002:** Hardcoded API key or private Bearer token in component tree
+3. **VG-AUTH-001:** Supabase `service_role` key initialized on client (RLS bypass)
+4. **VG-IDOR-001:** Unauthenticated IDOR route without session token binding
+5. **VG-INJ-001:** Unsanitized HTML / prompt reflection (`dangerouslySetInnerHTML`)
+6. **VG-EVAL-001:** Arbitrary code execution (`eval` / `new Function` on AI output)
+7. **VG-RATE-001:** Unthrottled direct LLM completions route (wallet drain vector)
+8. **VG-CORS-001:** Permissive wildcard CORS with credentials allowed
+9. **VG-SQL-001:** Raw string concatenation in database query ($queryRawUnsafe)
+10. **VG-DEBUG-001:** Production debug / mock authentication bypass endpoints
+
+---
+
+## 🧪 Local Testing
 ```bash
-node --test test.mjs
+node test/test.js
 ```
+Runs 7 comprehensive tests verifying all endpoints, scanner accuracy, and deterministic SHA-256 hashing.
