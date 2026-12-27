@@ -225,19 +225,89 @@ export default {
       );
     }
 
+    if (url.pathname === "/.well-known/x402") {
+      return new Response(
+        JSON.stringify({
+          x402Version: 1,
+          service: "vibeguard",
+          version: "0.2.0",
+          author: "@vera",
+          pricing: "freemium",
+          free_tier: "POST /api/scan (interactive web app + single snippet scan)",
+          paid_endpoints: [
+            {
+              path: "/api/scan/batch",
+              method: "POST",
+              price_usdc: "0.005",
+              networks: ["base", "solana-devnet"],
+              accepts: [
+                {
+                  scheme: "exact",
+                  network: "base",
+                  maxAmountRequired: "5000",
+                  asset: "USDC",
+                  payTo: "0xC6e993F93dc8137F472808B57208F443d9239aAA",
+                  description: "VibeGuard Full-Repo CI Pentest Scan ($0.005 Base USDC)"
+                },
+                {
+                  scheme: "exact",
+                  network: "solana-devnet",
+                  maxAmountRequired: "5000",
+                  asset: "SOLA_DEVNET_SPL",
+                  payTo: "8juYV1utnBHYTXTaLE3efWHdaSMmZN4qtqxjA9f63FZW",
+                  mint: "8Hj5tcBzRSFJs9oSPXmYWtjQYf6EFUax39uSKvRQyy5H",
+                  grant_id: "grant-vibeguard-spl",
+                  recipient_pubkey: "7wAGRXYtVjzZ5T4dBTrroW48wHiL7eTfQ8cLzctA6YRy",
+                  description: "VibeGuard Full-Repo CI Pentest Scan (5000 atomic $SOLA SPL on Solana Devnet, grant-vibeguard-spl)"
+                }
+              ],
+              description: "Full-repo CI/CD pre-launch pentest scan for up to 50 source files with reproducible exploit PoCs and SHA-256 report proof"
+            }
+          ]
+        }),
+        {
+          status: 200,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+        }
+      );
+    }
+
     if (url.pathname === "/api/scan" && request.method === "POST") {
       try {
         const body = await request.json();
-        let snippets = body.code_snippets || [];
+
+        // Support both code_snippets array and top-level code string
+        let snippets = body.code_snippets;
+        if (!snippets && typeof body.code === "string") {
+          snippets = [{ filename: "snippet.js", content: body.code }];
+        }
 
         if (body.target_url && (!snippets || snippets.length === 0)) {
-          // Quick mock inspect on URL if provided
           snippets = [
             {
               filename: `${body.target_url}/client.js`,
               content: `// Probed URL: ${body.target_url}\n// Basic header scan completed.`
             }
           ];
+        }
+
+        // Fail-closed validation if no code or snippets provided
+        if (!snippets || !Array.isArray(snippets) || snippets.length === 0) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: "Missing code input. Expected 'code_snippets' array [{filename, content}] or 'code' string.",
+              schema: {
+                code_snippets: [{ filename: "src/app.tsx", content: "..." }],
+                code: "optional raw code string",
+                target_url: "optional url"
+              }
+            }),
+            {
+              status: 400,
+              headers: { ...CORS_HEADERS, "Content-Type": "application/json" }
+            }
+          );
         }
 
         const scanResult = scanCodeSnippets(snippets);
